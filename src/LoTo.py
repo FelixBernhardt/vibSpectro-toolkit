@@ -245,7 +245,7 @@ def getLOFreqs(path, modelist, qdir_cart, qdir_direct, ordering, eigvecs, degene
     if quiet == False:
         print("[getLOFreqs]: Using cartesian q-direction "+str(qdir_cart))
     #
-    eigvals_tmp, eigvecs_tmp, _, _, basis, nat, elements, cPos, _ = parsePhonopy(path, [qdir_cart, qdir_direct])
+    eigvals_tmp, eigvecs_tmp, _, _, basis, nat, elements, cPos, _ = parsePhonopy(path+"phonopy.yaml", [qdir_cart, qdir_direct])
 
     # phonopy always provides all modes in ascending order
     eigvecs_pt = dict(zip([j for j in range(1,3*nat+1)], eigvecs_tmp))
@@ -253,7 +253,7 @@ def getLOFreqs(path, modelist, qdir_cart, qdir_direct, ordering, eigvecs, degene
 
     if len(modelist) != 3*nat-3:
         # read all the TO modes from phonopy
-        eigvals, eigvecs, _, _, basis, nat, elements, cPos, _ = parsePhonopy(path, None)
+        eigvals, eigvecs, _, _, basis, nat, elements, cPos, _ = parsePhonopy(path+"phonopy.yaml", None)
         direct = np.dot(cPos, np.linalg.inv(basis))
         eigvecs = dict(zip([j for j in range(1,3*nat+1)], eigvecs))
         eigvals = dict(zip([j for j in range(1,3*nat+1)], eigvals))

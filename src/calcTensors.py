@@ -153,14 +153,14 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
         A = np.nan_to_num(A, nan=0.0)
 
         # decompose calculated tensor into its general tensor components, only mode-mixing included
-        x = np.real(np.array( np.linalg.lstsq( np.column_stack([tmp.reshape(-1) for tmp in E]), A.reshape(-1), rcond=1.e-5)[0] ))
+        x = np.array( np.linalg.lstsq( np.column_stack([tmp.reshape(-1) for tmp in E]), A.reshape(-1), rcond=1.e-5)[0] )
 
         lenmodes = len(modes)
         
         # construct Raman tensors in high symmetry form
         degenerates = np.zeros((lenmodes,9,1), dtype=complex)
         for j in range(lenmodes):
-            R_degen = np.zeros((3,3))
+            R_degen = np.zeros((3,3), dtype=complex)
             # get general Raman tensor components
             if lenmodes == 1:
                 for k in range(len(E)):
@@ -168,11 +168,11 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
             #
             elif lenmodes == 2:
                 for k in range(int(len(E)/lenmodes)):
-                    R_degen += np.sqrt(x[k]**2+x[k+1]**2)*E[j+2*k]
+                    R_degen += np.sqrt(x[2*k]**2+x[2*k+1]**2)*E[j+2*k]
                 #
             elif lenmodes == 3:
                 for k in range(int(len(E)/lenmodes)):
-                    R_degen += np.sqrt(x[k]**2+x[k+1]**2+x[k+2]**2)*E[j+3*k]
+                    R_degen += np.sqrt(x[3*k]**2+x[3*k+1]**2+x[3*k+2]**2)*E[j+3*k]
                 #
             #
             #print(R_degen)

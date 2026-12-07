@@ -52,18 +52,21 @@ THz2cm = 33.36
 
 def parsePhonopy(file, qdirs):
     path = os.path.split(file)[0]+"/"
+    pre = os.path.split(file)[1].split("phonopy")[0]
+    post = os.path.split(file)[1].split("phonopy")[1]
     pwd = os.getcwd()
 
     if qdirs == None:
         try:
-            with open(path+"qpoints.yaml", "r") as stream:
+            with open(path+pre+"qpoints"+post, "r") as stream:
                 dataDM = yaml.safe_load(stream)
         except IOError:
             os.chdir(path)
             #os.system("phonopy --fc vasprun.xml --dim=\"1 1 1\"")
             os.system("phonopy --readfc --sym-fc --writedm --qpoints=\"0 0 0\" --dim=\"1 1 1\"")
+            os.system("mv qpoints.yaml "+pre+"qpoints"+post)
             os.chdir(pwd)
-            with open(path+"qpoints.yaml", "r") as stream:
+            with open(path+pre+"qpoints"+post, "r") as stream:
                 dataDM = yaml.safe_load(stream)
             #
         #
@@ -73,27 +76,27 @@ def parsePhonopy(file, qdirs):
         for j in range(3):
             qstr += str(qdirs[1][j]) + " "
         try: 
-            with open(path+"qpoints_"+portoq[qdirs[0]]+".yaml", "r") as stream:
+            with open(path+pre+"qpoints_"+portoq[qdirs[0]]+post, "r") as stream:
                 dataDM = yaml.safe_load(stream)
             #
         except IOError:
             os.chdir(path)
-            os.system("mv qpoints.yaml tmp")
+            os.system("mv "+pre+"qpoints"+post+" tmp")
             os.system("phonopy --readfc --sym-fc --writedm --nac --qpoints=\"0 0 0\" --q-direction=\""+qstr+"\" --dim=\"1 1 1\"")
-            os.system("mv qpoints.yaml qpoints_"+portoq[qdirs[0]]+".yaml")
-            os.system("mv tmp qpoints.yaml")
+            os.system("mv qpoints.yaml "+pre+"qpoints_"+portoq[qdirs[0]]+post)
+            os.system("mv tmp "+pre+"qpoints"+post)
             os.chdir(pwd)
-            with open(path+"qpoints_"+portoq[qdirs[0]]+".yaml", "r") as stream:
+            with open(path+pre+"qpoints_"+portoq[qdirs[0]]+post, "r") as stream:
                 dataDM = yaml.safe_load(stream)
             #
         #
     #
     try:
-        with open(path+"phonopy.yaml", "r") as stream:
+        with open(file, "r") as stream:
             dataC = yaml.safe_load(stream)
         #
     except IOError:
-        print("[parsePhonopy]: ERROR, couldn't open "+path+"phonopy.yaml.")
+        print("[parsePhonopy]: ERROR, couldn't open "+file)
         return None
     #
 

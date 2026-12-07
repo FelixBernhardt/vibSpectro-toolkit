@@ -59,7 +59,7 @@ from src.parser.parserVASP import getModesVASP, getBornVASP, getEpsInfVASP, getO
 
 class VASPParser(CalculatorParser):
     def parse_structure(self):
-        atoms = read(self.filename)
+        atoms = read(self.filename, format="vasp-out")
         return atoms
 
     def parse_vibrations(self):
@@ -113,17 +113,17 @@ from src.parser.parserQE import getOpticsQE, getModesQE, getEpsInfQE, getBornQE,
 
 class QEParser(CalculatorParser):
     def parse_structure(self):
-        return read(self.filename)
+        return read(self.filename, format="espresso-out")
 
     def parse_vibrations(self):
-        return getModesQE(self.path)
+        return getModesQE(self.path, self.filename)
     
     def parse_epsilon(self, folder):
         return getOpticsQE(self.path+folder)
     
     def parse_eps_inf(self):
         try:
-            epsInf = getEpsInfQE(self.path)
+            epsInf = getEpsInfQE(self.path, self.filename)
             return epsInf
         except Exception:
             return np.zeros((3, 3))
@@ -132,7 +132,7 @@ class QEParser(CalculatorParser):
         try:
             atoms = read(self.filename)
             nat = len(atoms)
-            born = getBornQE(self.path, nat)
+            born = getBornQE(self.path, self.filename, nat)
             return born
         except Exception:
             atoms = read(self.filename)
@@ -202,7 +202,7 @@ class ASEParser:
         if fn.endswith(".pwo") or fn.endswith(".out") or "qe" in fn:
             return QEParser(self.path, self.filename)
 
-        if "phonopy.yaml" in fn:
+        if "phonopy" in fn:
             return PhonopyParser(self.path, self.filename)
         
         if ".yaml" in fn:

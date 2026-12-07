@@ -62,7 +62,7 @@ def getOpticsVASP(file):
 
     result = {"real": [], "imag": []}
 
-    for df in root.findall(".//dielectricfunction"):
+    for df in root.findall(".//dielectricfunction[@comment=\"density-density\"]"):
         imag = df.find("imag")
         if imag is not None:
             result["imag"].extend(_parse_array_block(imag))

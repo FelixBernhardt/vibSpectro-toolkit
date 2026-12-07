@@ -22,10 +22,11 @@ def getOpticsQE(folder):
     return np.array(w), np.array(Im), np.array(Re)
 #
 
-def getModesQE(path):
+def getModesQE(path, file):
+    pre = os.path.split(file)[1].split(".pwo")[0]
     freqs = []
     modes = []
-    with open(path+"matdyn") as f:
+    with open(path+pre+"_matdyn") as f:
         lines = f.readlines()
 
     atom = {}
@@ -79,10 +80,11 @@ def getModesQE(path):
     return np.array(freqs), eigenvecs
 #
 
-def getEpsInfQE(path):
+def getEpsInfQE(path, file):
+    pre = os.path.split(file)[1].split(".pwo")[0]
     eps_inf = np.zeros((3, 3))
     try:
-        ff = open(path+"matdyn", "r")
+        ff = open(path+pre+"_matdyn", "r")
         lines = [l.strip() for l in ff.readlines()] # Read the whole file removing tailoring spaces
         ff.close()
     except IOError:
@@ -100,10 +102,11 @@ def getEpsInfQE(path):
     return eps_inf
 #
 
-def getBornQE(path, nat):
+def getBornQE(path, file, nat):
+    pre = os.path.split(file)[1].split(".pwo")[0]
     born = np.zeros((nat, 3, 3))
     try:
-        ff = open(path+"/matdyn", "r")
+        ff = open(path+pre+"_matdyn", "r")
         lines = [l.strip() for l in ff.readlines()] # Read the whole file removing tailoring spaces
         ff.close()
     except IOError:

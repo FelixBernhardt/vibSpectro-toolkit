@@ -7,7 +7,7 @@ import os
 import numpy as np
 import itertools
 from numpy.typing import NDArray
-from src.Symmetries import getAcoustics, getRotations, getDegenerates, getDecomposition, getRamanSilent, getRamanActiveOvertones, analyzeDielectricTensor, analyzeRamanTensors, RamanSelection, IRSelection, getIrrepsSymbols
+from src.Symmetries import getAcoustics, getRotations, getDegenerates, getDecomposition, getRamanSilent, getRamanActiveOvertones, analyzeDielectricTensor, analyzeRamanTensors, RamanSelection, IRSelection, getIrrepsSymbols, flatten
 from src.IO import writeData, writeRaman, writeRamanSpectrum, writeConstantRaman, writeRamanIntensity, writeIRSpectrum, writeReflectanceSpectrum, loadSymmetryData, loadPhononsData, loadRamanTensor, loadConstantRaman, loadRamanIntensity, loadSpectrum, loadIR, loadReflectance
 from src.IR import calcIR, calcReflectance
 from src.LoTo import getLOFreqs, calcLST
@@ -81,7 +81,7 @@ class Phonon:
         path: str = "./",
         file: str = "phonopy.yaml",
         code_out: str = "VASP",
-        modelist: NDArray[int] = None,
+        modelist: NDArray[int] = [],
         nosym: bool = False,
         symprec: float = 1.e-3,
         degeneracy_tolerance: float = 1.e-3,
@@ -96,7 +96,7 @@ class Phonon:
         LOcorr: bool = False,
     ) -> None:
 
-        self.version = "1.0.0"
+        self.version = "1.0.1"
 
         ###############
         # general setup
@@ -118,7 +118,18 @@ class Phonon:
         self.degeneracy_tolerance = degeneracy_tolerance
 
         # just in case
-        modelist = np.array(modelist)
+        if type(modelist) != list and type(modelist) != NDArray:
+            modelist = [modelist]
+        #
+        if len(modelist) == 0:   
+            # clean reset for clearly invalid modelists
+            print("[__init__]: WARNING: invalid or no modes requested, restoring default...")
+            modelist = np.array(None)
+        else:
+            modelist = np.array(modelist, dtype=int)
+            # remove duplicates if occured
+            modelist = np.array(list(dict.fromkeys(modelist)))
+        #
         smearing = np.array(smearing)
 
         # setup the parsers to utilize
@@ -145,7 +156,7 @@ class Phonon:
         if np.all(modelist == None):
             modelist = self._modelist
         if any(mode not in self._modelist for mode in modelist):
-            print("[__init__]: WARNING: not all requested modes are present in "+self.path+self.file+", continuing...")
+            print("[__init__]: WARNING: not all requested modes are present in "+self.path+self.file+", restoring default...")
             modelist = [mode for mode in modelist if mode in self._modelist]
        
         eigenfreqs, eigenvecs = self.parser.get_vibrations()
@@ -174,14 +185,6 @@ class Phonon:
         self.qdir_direct = np.linalg.solve(atoms.cell.reciprocal().T, np.array(qdir))
         self.qdir_cartesian = qdir
 
-        # check the mode's ordering
-        if np.all(np.diff(eigenfreqs) >= 0):
-            self.ordering = "ascending"
-        elif np.all(np.diff(eigenfreqs) <= 0):
-            self.ordering = "descending"
-        else:
-            print("[__init__]: Could not detect ordering of frequencies !?")
-        #
         self.eigenvecs = dict(zip(modelist, [eigenvecs[mode-1] for mode in modelist]))
         self.eigenfreqs = dict(zip(modelist, [eigenfreqs[mode-1] for mode in modelist]))
         self._norms = dict(zip(modelist, np.array([np.linalg.norm(self.eigenvecs[mode]) for mode in modelist])))
@@ -195,6 +198,14 @@ class Phonon:
             self.rotations = []
         #
         self.modelist = np.array([mode for mode in modelist if mode not in self.acoustics and mode not in self.rotations], dtype=int)
+
+        # check the mode's ordering
+        #print([eigenfreqs[mode] for mode in self.modelist])
+        if self.parser.backend.__class__.__name__ == "VASPParser":
+            self.ordering = "descending"
+        else:
+            self.ordering = "ascending"
+        #        
 
         # symmetry analysis of modes and pointgroup
         if self.nosym == False:
