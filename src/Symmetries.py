@@ -595,7 +595,7 @@ RamanTensorComponents = {
         "2Eg", np.array([[0, 0, "-f"], [0, 0, "e"], ["-f", "e", 0]], dtype = "str")
     ],
 
-    "4222": [
+    "422": [
         "A", np.array([["a", 0, 0], [0, "a", 0], [0, 0, "b"]], dtype = "str"),
         "B1", np.array([["c", 0, 0], [0, "-c", 0], [0, 0, 0]], dtype = "str"),
         "B2", np.array([[0, "d", 0], ["d", 0, 0], [0, 0, 0]], dtype = "str"),

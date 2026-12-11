@@ -75,14 +75,18 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
     # get the corresponding general ramantensors
     Rn = []
     indx = []
+
     label = labels[modes[0]]
     for i in range(int(len(ramantensors)/2)):
-        if ramantensors[2*i] == label:
+        if label in ramantensors[2*i] or ramantensors[2*i] in label:
             indx.append(i)
             Rn.append(ramantensors[2*i+1])
         #
     #
-
+    print(ramantensors[::2])
+    print(Rn)
+    print(labels)
+    
     Rb = []
     Rb3 = []
     # decompose general tensors into their coefficients
@@ -132,6 +136,7 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
             #
         #
     #
+    print(E)
 
     # get the calculated, degenerate raman tensor
     data = ramandata
@@ -154,6 +159,8 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
 
         # decompose calculated tensor into its general tensor components, only mode-mixing included
         x = np.array( np.linalg.lstsq( np.column_stack([tmp.reshape(-1) for tmp in E]), A.reshape(-1), rcond=1.e-5)[0] )
+
+        print(x)
 
         lenmodes = len(modes)
         
