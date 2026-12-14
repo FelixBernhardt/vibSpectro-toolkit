@@ -78,14 +78,11 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
 
     label = labels[modes[0]]
     for i in range(int(len(ramantensors)/2)):
-        if label in ramantensors[2*i] or ramantensors[2*i] in label:
+        if label in ramantensors[2*i] and "'" not in label.replace(ramantensors[2*i], "", 1):
             indx.append(i)
             Rn.append(ramantensors[2*i+1])
         #
     #
-    print(ramantensors[::2])
-    print(Rn)
-    print(labels)
     
     Rb = []
     Rb3 = []
@@ -105,13 +102,23 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
                             tmp_R[i,j] = 1
                         elif tmp[0] == "-":
                             tmp_R[i,j] = -1
-                        elif len(tmp[0]) > 1:
+                        elif len(tmp[0]) == 2:
                             if tmp[0][0] == "\u221A":
                                 tmp_R[i,j] = np.sqrt(float(tmp[0][1]))
                             elif tmp[0][1] == "\u221A" and tmp[0][0] == "-":
                                 tmp_R[i,j] = -np.sqrt(float(tmp[0][2]))
                             else:
                                 tmp_R[i,j] = -float(tmp[0][-1])
+                            #
+                        elif len(tmp[0]) > 2:
+                            if tmp[0][0] == "\u221A":
+                                tmp_R[i,j] = np.sqrt(float(tmp[0][1]))
+                            elif tmp[0][1] == "\u221A" and tmp [0][0] == "-":
+                                tmp_R[i,j] = -np.sqrt(float(tmp[0][2]))
+                            elif tmp[0][2] == "\u221A" and tmp[0][1] == "+":
+                                tmp_R[i,j] = np.sqrt(float(tmp[0][3]))
+                            elif tmp[0][2] == "\u221A" and tmp[0][1] == "-":
+                                tmp_R[i,j] = -np.sqrt(float(tmp[0][3]))
                             #
                         else:
                             tmp_R[i,j] = float(tmp[0][-1])
@@ -136,7 +143,6 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
             #
         #
     #
-    print(E)
 
     # get the calculated, degenerate raman tensor
     data = ramandata
@@ -159,8 +165,6 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
 
         # decompose calculated tensor into its general tensor components, only mode-mixing included
         x = np.array( np.linalg.lstsq( np.column_stack([tmp.reshape(-1) for tmp in E]), A.reshape(-1), rcond=1.e-5)[0] )
-
-        print(x)
 
         lenmodes = len(modes)
         
