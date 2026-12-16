@@ -1,0 +1,306 @@
+System: LiNbO3
+Source: /home/felix/Downloads/RamanPy/examples/Molecule_MACE/Ramantensors/alpha*.yaml
+Units:
+ Frequency: cm⁻1
+ Laser_Frequency: eV
+ Raman_Tensor: 10⁻30 Cm^2/V
+Laser_frequency:  2.000000
+Geometry: x(..)-x
+Modes:
+- Mode: 10
+  Label: "A"
+  Frequency:  102.800657
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - [  0.000000,   0.000001,   0.000000 ]
+  - perpendicular :  0.000014
+  - backscattering:  0.000018
+- Mode: 11
+  Label: "A"
+  Frequency:  168.573330
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000001
+- Mode: 12
+  Label: "A"
+  Frequency:  269.212770
+  Intensity:
+  - [  0.000003,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000021,   0.000001 ]
+  - [  0.000000,   0.000001,   0.000002 ]
+  - perpendicular :  0.000042
+  - backscattering:  0.000245
+- Mode: 13
+  Label: "A"
+  Frequency:  275.877804
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000000
+- Mode: 14
+  Label: "A"
+  Frequency:  289.557037
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000001
+  - backscattering:  0.000001
+- Mode: 15
+  Label: "A"
+  Frequency:  388.629178
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000002
+  - backscattering:  0.000003
+- Mode: 16
+  Label: "A"
+  Frequency:  435.671043
+  Intensity:
+  - [  0.000002,   0.000002,   0.000000 ]
+  - [  0.000002,   0.000002,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000030
+  - backscattering:  0.000040
+- Mode: 17
+  Label: "A"
+  Frequency:  487.522275
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000001,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - perpendicular :  0.000001
+  - backscattering:  0.000017
+- Mode: 18
+  Label: "A"
+  Frequency:  529.747073
+  Intensity:
+  - [  0.000003,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000003,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000037
+  - backscattering:  0.000049
+- Mode: 19
+  Label: "A"
+  Frequency:  531.835251
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - [  0.000000,   0.000001,   0.000000 ]
+  - perpendicular :  0.000007
+  - backscattering:  0.000009
+- Mode: 20
+  Label: "A"
+  Frequency:  652.375123
+  Intensity:
+  - [  0.000003,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000006
+  - backscattering:  0.000028
+- Mode: 21
+  Label: "A"
+  Frequency:  675.278169
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000001
+  - backscattering:  0.000001
+- Mode: 22
+  Label: "A"
+  Frequency:  681.489301
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000000
+- Mode: 23
+  Label: "A"
+  Frequency:  742.486076
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000000
+- Mode: 24
+  Label: "A"
+  Frequency:  752.712717
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000000
+- Mode: 25
+  Label: "A"
+  Frequency:  784.374426
+  Intensity:
+  - [  0.000011,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000004,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000002 ]
+  - perpendicular :  0.000008
+  - backscattering:  0.000170
+- Mode: 26
+  Label: "A"
+  Frequency:  934.597652
+  Intensity:
+  - [  0.000000,   0.000001,   0.000000 ]
+  - [  0.000001,   0.000003,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000016
+  - backscattering:  0.000029
+- Mode: 27
+  Label: "A"
+  Frequency:  975.109432
+  Intensity:
+  - [  0.000005,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000028,   0.000002 ]
+  - [  0.000000,   0.000002,   0.000000 ]
+  - perpendicular :  0.000059
+  - backscattering:  0.000307
+- Mode: 28
+  Label: "A"
+  Frequency:  1035.963182
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000002
+  - backscattering:  0.000002
+- Mode: 29
+  Label: "A"
+  Frequency:  1055.257062
+  Intensity:
+  - [  0.000021,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000061,   0.000003 ]
+  - [  0.000000,   0.000003,   0.000002 ]
+  - perpendicular :  0.000104
+  - backscattering:  0.000763
+- Mode: 30
+  Label: "A"
+  Frequency:  1082.294733
+  Intensity:
+  - [  0.000000,   0.000002,   0.000000 ]
+  - [  0.000002,   0.000006,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - perpendicular :  0.000021
+  - backscattering:  0.000063
+- Mode: 31
+  Label: "A"
+  Frequency:  1180.456129
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000001
+  - backscattering:  0.000001
+- Mode: 32
+  Label: "A"
+  Frequency:  1230.725331
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000000
+  - backscattering:  0.000001
+- Mode: 33
+  Label: "A"
+  Frequency:  1327.784287
+  Intensity:
+  - [  0.000001,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000017,   0.000001 ]
+  - [  0.000000,   0.000001,   0.000000 ]
+  - perpendicular :  0.000056
+  - backscattering:  0.000160
+- Mode: 34
+  Label: "A"
+  Frequency:  1347.804742
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000001
+  - backscattering:  0.000001
+- Mode: 35
+  Label: "A"
+  Frequency:  1431.395263
+  Intensity:
+  - [  0.000004,   0.000012,   0.000001 ]
+  - [  0.000012,   0.000075,   0.000006 ]
+  - [  0.000001,   0.000006,   0.000000 ]
+  - perpendicular :  0.000230
+  - backscattering:  0.000712
+- Mode: 36
+  Label: "A"
+  Frequency:  1472.712886
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000002
+  - backscattering:  0.000002
+- Mode: 37
+  Label: "A"
+  Frequency:  1483.385238
+  Intensity:
+  - [  0.000012,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000045
+  - backscattering:  0.000107
+- Mode: 38
+  Label: "A"
+  Frequency:  1690.300221
+  Intensity:
+  - [  0.000002,   0.000002,   0.000000 ]
+  - [  0.000002,   0.000002,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000021
+  - backscattering:  0.000028
+- Mode: 39
+  Label: "A"
+  Frequency:  3270.311834
+  Intensity:
+  - [  0.000003,   0.000003,   0.000000 ]
+  - [  0.000003,   0.000003,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000038
+  - backscattering:  0.000051
+- Mode: 40
+  Label: "A"
+  Frequency:  3272.832384
+  Intensity:
+  - [  0.000017,   0.000001,   0.000000 ]
+  - [  0.000001,   0.000004,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - perpendicular :  0.000024
+  - backscattering:  0.000191
+- Mode: 41
+  Label: "A"
+  Frequency:  3288.966370
+  Intensity:
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000000 ]
+  - perpendicular :  0.000004
+  - backscattering:  0.000006
+- Mode: 42
+  Label: "A"
+  Frequency:  3291.547801
+  Intensity:
+  - [  0.000010,   0.000001,   0.000000 ]
+  - [  0.000001,   0.000002,   0.000000 ]
+  - [  0.000000,   0.000000,   0.000001 ]
+  - perpendicular :  0.000012
+  - backscattering:  0.000112

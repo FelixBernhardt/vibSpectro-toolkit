@@ -197,27 +197,32 @@ def symmetrizeTensors(modes, labels, ramantensors, ramandata):
     return I[0,:,:,:]
 #
         
-def calcTensors(path, modelist, parser, basis, degenerates, labels, ramantensors, stepsize, nosym):
+def calcTensors(Phonon):
     disps = [-1, 1]
     ramantensor = {}
 
-    print("[calcTensors]: Calculating Raman tensors of modes " + str(modelist))
-    if os.path.isdir(path+"Ramantensors") == False:
-        os.system("mkdir "+path+"Ramantensors")
+    print("[calcTensors]: Calculating Raman tensors of modes " + str(Phonon.modelist))
+    if os.path.isdir(Phonon.path+"Ramantensors") == False:
+        os.system("mkdir "+Phonon.path+"Ramantensors")
     #
-    for mode in modelist:
-        w1, Im1, Re1 = parser.get_epsilon("displacements/mode"+str(mode)+"_"+str(disps[0]))
-        w2, Im2, Re2 = parser.get_epsilon("displacements/mode"+str(mode)+"_"+str(disps[1]))
+    for mode in Phonon.modelist:
+        w1, Im1, Re1 = Phonon.parser.get_epsilon(Phonon, "displacements/mode"+str(mode)+"_"+str(disps[0]))
+        w2, Im2, Re2 = Phonon.parser.get_epsilon(Phonon, "displacements/mode"+str(mode)+"_"+str(disps[1]))
 
-        w, Im1, Re1, Im2, Re2 = alignOmega(w1, w2, Im1, Re1, Im2, Re2)
-        ramantensor[mode] = calcRaman(w, Im1, Re1, Im2, Re2, stepsize, basis) # the unsymmetrized Raman tensor
+        if len(w1) > 1 and len(w2) > 1:
+            w, Im1, Re1, Im2, Re2 = alignOmega(w1, w2, Im1, Re1, Im2, Re2)
+        else:
+            # static calculation, off-resonance limit
+            w = w1
+        #
+        ramantensor[mode] = calcRaman(w, Im1, Re1, Im2, Re2, Phonon.stepsize, Phonon.basis) # the unsymmetrized Raman tensor
 
         # symmetrize tensors and calculate degenerate ones
-        if nosym == False:
-            idx = findInListOfList(degenerates, mode)
-            degeneratetensors = symmetrizeTensors(degenerates[idx[0]], labels, ramantensors, ramantensor[mode])
+        if Phonon.nosym == False:
+            idx = findInListOfList(Phonon.degenerates, mode)
+            degeneratetensors = symmetrizeTensors(Phonon.degenerates[idx[0]], Phonon.labels, Phonon.ramantensors, ramantensor[mode])
             counter = 0
-            for degen in degenerates[idx[0]]:
+            for degen in Phonon.degenerates[idx[0]]:
                 ramantensor[degen] = degeneratetensors[:,:,counter]
                 counter += 1
             #

@@ -15,7 +15,7 @@ from src.displace import calcDisplace, calcDisplaceOvertones
 from src.calcTensors import calcTensors
 from src.calcSpectrum import calcSpectrum
 from src.plotSpectrum import plotRamanSpectrum, plotPolarRaman, plotIRSpectrum, plotReflectanceSpectrum
-from src.parser.parser import ASEParser
+from src.parser.parser import Parser
 
 class Phonon:
     """
@@ -33,10 +33,14 @@ class Phonon:
     Ramanmodelist -> same as modelist, but degenerate modes are added back in 
     modelistovertones -> the combinations of modes needed for overtones at Gamma, generated from modelist
     parser -> defines what codes are used to read and write datafiles
+    vib_out -> software that wrote the vibrational eigenvectors and frequencies
+    code_out -> software to be used to calculate the spectra
+    vib_model_path -> path to MACE model for phonon calculation
+    polar_model_path -> path to MACE model for polar calculation
 
     ordering -> are the phonons ordered by ascending/descending frequency?
-    code_out -> software to be used to calculate the Raman spectra
     born -> do we need effective charges?
+    dipole -> do we need the dipole moment?
     molecule -> can we consider pure rotations?
 
     atoms -> ase atoms object of the unit cell
@@ -80,6 +84,7 @@ class Phonon:
         name: str = "MySystem",
         path: str = "./",
         file: str = "phonopy.yaml",
+        vib_out: str = "VASP",
         code_out: str = "VASP",
         modelist: NDArray[int] = [],
         nosym: bool = False,
@@ -92,8 +97,12 @@ class Phonon:
         stokes: str = "stokes",
         photon_freq: float = 2.0,
         born: bool = False,
+        dipoles: bool = False,
         qdir: tuple = (1, 0, 0),
         LOcorr: bool = False,
+        vib_model_path: str = "",
+        polar_model_path: str = "",
+        cuda: bool = False
     ) -> None:
 
         self.version = "1.0.1"
@@ -116,6 +125,7 @@ class Phonon:
         self.nosym = nosym
         self.symprec = symprec
         self.degeneracy_tolerance = degeneracy_tolerance
+        self.stepsize = stepsize
 
         # just in case
         if type(modelist) != list and type(modelist) != NDArray:
@@ -133,7 +143,19 @@ class Phonon:
         smearing = np.array(smearing)
 
         # setup the parsers to utilize
-        self.parser = ASEParser(self.path, self.file, modelist=modelist, code_out=code_out)
+        self.parser = Parser(path=self.path,
+                                file=self.file, 
+                                modelist=modelist,
+                                vib_out=vib_out,
+                                code_out=code_out,
+                                stepsize=stepsize,
+                                vib_model_path=vib_model_path,
+                                polar_model_path=polar_model_path,
+                                cuda=cuda)
+
+        self.polar_model_path = polar_model_path
+        self.vib_model_path = vib_model_path
+        self.cuda = cuda
         
         # get the structure
         atoms = self.parser.get_structure()
@@ -145,9 +167,16 @@ class Phonon:
         self.basis = atoms.get_cell()
         self.masses = atoms.get_masses()
 
+        if np.all(self.basis == 0) or molecule == True:
+            self.molecule = True
+            print("[__init__]: Molecule calculation, qdir is ignored!")
+        else:
+            self.molecule = molecule
+        #
+
         # get the phonon modes
         # first check which modes to calculate
-        if self.parser.backend.__class__.__name__ == "OwnParser":
+        if self.parser.vib_parser.__class__.__name__ == "OwnParser":
             _, _, calcmodes = loadPhononsData(self.path+self.file)
             self._modelist = calcmodes
         else:
@@ -159,7 +188,7 @@ class Phonon:
             print("[__init__]: WARNING: not all requested modes are present in "+self.path+self.file+", restoring default...")
             modelist = [mode for mode in modelist if mode in self._modelist]
        
-        eigenfreqs, eigenvecs = self.parser.get_vibrations()
+        eigenfreqs, eigenvecs = self.parser.get_vibrations(self)
 
         # set values for smearing
         if np.all(smearing == None):
@@ -182,8 +211,16 @@ class Phonon:
             print("[__init__]: Invalid q-direction specified, resorting to default.")
             qdir = (1,0,0)
         #
-        self.qdir_direct = np.linalg.solve(atoms.cell.reciprocal().T, np.array(qdir))
-        self.qdir_cartesian = qdir
+        
+        if np.all(self.basis == 0) or self.molecule == True:
+            # temporary dummys
+            self.basis = np.eye(3)
+            self.qdir_direct = (1,0,0)
+            self.qdir_cartesian = (1,0,0)
+        else:
+            self.qdir_direct = np.linalg.solve(atoms.cell.reciprocal().T, np.array(qdir))
+            self.qdir_cartesian = qdir
+        #
 
         self.eigenvecs = dict(zip(modelist, [eigenvecs[mode-1] for mode in modelist]))
         self.eigenfreqs = dict(zip(modelist, [eigenfreqs[mode-1] for mode in modelist]))
@@ -191,17 +228,18 @@ class Phonon:
 
         # check for pure translations and rotations, these can be safelx ignored in all calculations
         self.acoustics = getAcoustics(modelist, self.eigenvecs, self.eigenfreqs, self.masses)
-        self.molecule = molecule
         if self.molecule == True:
             self.rotations = getRotations(modelist, self.masses, self.cartesian, self.eigenvecs)
         else:
             self.rotations = []
         #
-        self.modelist = np.array([mode for mode in modelist if mode not in self.acoustics and mode not in self.rotations], dtype=int)
+        self.modelist = np.array([mode for mode in modelist if mode not in self.acoustics 
+                                                            and mode not in self.rotations
+                                                            and self.eigenfreqs[mode] > 0], dtype=int)
 
         # check the mode's ordering
         #print([eigenfreqs[mode] for mode in self.modelist])
-        if self.parser.backend.__class__.__name__ == "VASPParser":
+        if self.parser.vib_parser.__class__.__name__ == "VASPParser":
             self.ordering = "descending"
         else:
             self.ordering = "ascending"
@@ -209,7 +247,7 @@ class Phonon:
 
         # symmetry analysis of modes and pointgroup
         if self.nosym == False:
-            if os.path.isfile(self.path+"FORCE_CONSTANTS") and self.parser.backend.__class__.__name__ != "OwnParser":
+            if os.path.isfile(self.path+"FORCE_CONSTANTS") and self.parser.vib_parser.__class__.__name__ != "OwnParser" and np.all(self.basis != 0):
                 self._labels_tmp, self.pointgroup = getIrrepsSymbols(self.path, self.basis, self.direct, self.elements, self.symprec, self.degeneracy_tolerance)
                 #
                 if self.ordering == "ascending":
@@ -218,7 +256,7 @@ class Phonon:
                     self.labels = dict(enumerate([self._labels_tmp[3*self._nat-i] for i in self._modelist], start=1))
                 #
                 self.set_symmetries(modelist)
-            elif self.parser.backend.__class__.__name__ == "OwnParser":
+            elif self.parser.vib_parser.__class__.__name__ == "OwnParser":
                 system, symmetry, pointgroup, labels = loadSymmetryData(self.path+self.file)
                 self.name = system
                 if symmetry == True:
@@ -251,12 +289,25 @@ class Phonon:
 
         # effective charges for LO or IR
         if LOcorr == True or born == True:
-            print("[__init__]: reading effective charges")
-            self.born = self.parser.get_born_charges()
-            self.eps_inf = self.parser.get_epsilon_inf()
+            if self.parser.calc_parser.__class__.__name__ == "MACEParser":
+                print("[__init__]: effective charges are not supported for the MACE parser, ignoring")
+                self.born = np.zeros((self._nat, 3, 3))
+                self.eps_inf = np.zeros((3, 3))
+            else:
+                print("[__init__]: reading effective charges")
+                self.born = self.parser.get_born_charges()
+                self.eps_inf = self.parser.get_epsilon_inf()
         else:
             self.born = np.zeros((self._nat, 3, 3))
             self.eps_inf = np.zeros((3, 3))
+        if dipoles == True:
+            if self.parser.calc_parser.__class__.__name__ != "MACEParser":
+                print("[__init__]: dipoles are only supported for the MACE parser, ignoring")
+                self.dipoles = np.zeros((self._nat*3, 2, 3))
+            else:
+                self.dipoles = self.parser.get_dipoles(self)
+        else:
+            self.dipoles = np.zeros((self._nat*3, 2, 3))
         #
         self.eps_zero = np.zeros((3, 3))
 
@@ -266,7 +317,6 @@ class Phonon:
         self.photon_freq = photon_freq
         self.stokes = stokes
         self.LOcorr = LOcorr
-        self.stepsize = stepsize
 
         if self.LOcorr == True:
             print("[__init__]: applying LO correction")
@@ -331,13 +381,18 @@ class Phonon:
     # Infrared spectroscopy
     ########################
     def calc_ir(self):
-        if np.all(self.born == 0):
-            self.born = self.parser.get_born_charges()
-            print("[calc_ir]: reading effective charges")
-        if np.all(self.born == 0):
-            print("[calc_ir]: ERROR, need effective charges")
+        if np.all(self.born == 0) and np.all(self.dipoles == 0):
+            if self.parser.backend.__class__.__name__ != "MACEParser":
+                self.born = self.parser.get_born_charges()
+                print("[calc_ir]: reading effective charges")
+            else:
+                self.dipoles = self.parser.get_dipoles(self)
+                print("[calc_ir]: calculating dipoles")
+            #
+        if np.all(self.born == 0) and np.all(self.dipoles == 0):
+            print("[calc_ir]: ERROR, need effective charges or dipoles")
         else:
-            self.IR_data = calcIR(self.IRmodelist, self.eigenfreqs, self.eigenvecs, self.basis, self._nat, self.masses, self.born, self.smearing)
+            self.IR_data = calcIR(self)
         #
     #
     def write_ir(self):
@@ -348,11 +403,16 @@ class Phonon:
     #
     def calc_reflectance(self):
         if not hasattr(self, "IR_data"):
-            self.born = self.parser.get_born_charges()
-            if np.all(self.born == 0):
-                print("[calc_reflectance]: ERROR, need effective charges")            
+            if self.parser.backend.__class__.__name__ != "MACEParser":
+                self.born = self.parser.get_born_charges()
+                print("[calc_reflectance]: reading effective charges")
             else:
-                self.IR_data = calcIR(self.IRmodelist, self.eigenfreqs, self.eigenvecs, self.basis, self._nat, self.masses, self.born, self.smearing)
+                self.dipoles = self.parser.get_dipoles(self)
+                print("[calc_ir]: calculating dipoles")
+            if np.all(self.born == 0) and np.all(self.dipoles == 0):
+                print("[calc_reflectance]: ERROR, need effective charges or dipoles")            
+            else:
+                self.IR_data = calcIR(self)
             #
         #
         self.reflectance_data = calcReflectance(self.IR_data)
@@ -364,29 +424,29 @@ class Phonon:
         plotReflectanceSpectrum(self.reflectance_data, self.path, lualatex)
     #
     def calc_LST(self):
-        self.eps_zero = calcLST(self.path, self.IRmodelist, self.atoms, self.ordering, self.eigenvecs, self.eigenfreqs, self.degenerates, self.labels, self.eps_inf)
+        self.eps_zero = calcLST(self)
     #
 
     ####################
     # Raman spectroscopy
     ####################
     def calc_raman_displace(self, scffile="scf.in"):
-        calcDisplace(self.path, self.modelist, self.stepsize, self.parser, self.eigenvecs, self._norms, self.basis, self._nat, self.elements, self.cartesian, scffile)
+        calcDisplace(self, scffile)
     #
     def calc_raman_displace_overtones(self, scffile="scf.in"):
         #print(self.modelistovertones)
         print(len(self.modelistovertones))
         print(self.modelist)
         print(len(self.modelist))
-        #calcDisplaceOvertones(self.path, self.modelist2nd, self.stepsize, self.parser, self.eigenvecs, self.basis, self._nat, self.elements, self.cartesian, scffile)
+        #calcDisplaceOvertones(self, scffile)
     #
     def calc_raman_tensors(self):
         # format [mode_index][[w, xx, yy, zz, xy, yz, xz, perp, back]]
-        self.ramantensors_data = calcTensors(self.path, self.modelist, self.parser, self.basis, self.degenerates, self.labels, self.ramantensors, self.stepsize, self.nosym)
+        self.ramantensors_data = calcTensors(self)
     #
     def calc_raman_tensors_overtones(self):
         # format [mode_index][[w, xx, yy, zz, xy, yz, xz, perp, back]]
-        self.ramantensors_data = calcTensors(self.path, self.modelistovertones, self.parser, self.basis, self.degenerates, self.labels, self.ramantensors, self.stepsize, self.nosym)
+        self.ramantensors_data = calcTensors(self)
     #
     def write_raman_tensors(self):
         writeRaman(self)

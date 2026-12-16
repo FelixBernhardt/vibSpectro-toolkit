@@ -4,6 +4,7 @@
 # the wrapper for the parsers, using ase wherever possible
 #
 
+import os
 from ase.io import read
 from ase import Atoms
 import numpy as np
@@ -13,20 +14,20 @@ class CalculatorParser:
         self.path = path
         self.filename = filename
         self.modelist = modelist
-
+    
     def parse_structure(self):
         raise NotImplementedError
 
-    def parse_basis(self):
-        return None  # many codes do not expose basis
-
-    def parse_vibrations(self):
+    def parse_vibrations(self, Phonon):
         return None, None
     
     def parse_eps_inf(self):
         return None
     
     def parse_born_charges(self):
+        return None
+
+    def parse_dipoles(self, Phonon):
         return None
     #
 #
@@ -40,7 +41,7 @@ class OwnParser(CalculatorParser):
         atoms = Atoms(symbols=symbols, positions=positions, cell=cell)
         return atoms
 
-    def parse_vibrations(self):
+    def parse_vibrations(self, Phonon):
         freqs, modes, modelist = loadPhononsData(self.filename)
         return freqs, modes
     
@@ -62,7 +63,7 @@ class VASPParser(CalculatorParser):
         atoms = read(self.filename, format="vasp-out")
         return atoms
 
-    def parse_vibrations(self):
+    def parse_vibrations(self, Phonon):
         try:
             atoms = read(self.filename)
             nat = len(atoms)
@@ -97,7 +98,7 @@ class VASPParser(CalculatorParser):
             nat = len(atoms)
             return np.zeros((nat, 3, 3))
     
-    def parse_epsilon(self,folder):
+    def parse_epsilon(self, Phonon, folder):
         return getOpticsVASP(self.path+folder+"/vasprun.xml")
     
     def write_file(self, nat, basis, positions, elements, file, mode, disp, stepsize, eigvec, norm, filename):
@@ -115,10 +116,10 @@ class QEParser(CalculatorParser):
     def parse_structure(self):
         return read(self.filename, format="espresso-out")
 
-    def parse_vibrations(self):
+    def parse_vibrations(self, Phonon):
         return getModesQE(self.path, self.filename)
     
-    def parse_epsilon(self, folder):
+    def parse_epsilon(self, Phonon, folder):
         return getOpticsQE(self.path+folder)
     
     def parse_eps_inf(self):
@@ -161,7 +162,7 @@ class PhonopyParser(CalculatorParser):
 
         return Atoms(symbols=symbols, positions=positions, cell=cell)
 
-    def parse_vibrations(self):
+    def parse_vibrations(self, Phonon):
         frequencies, eigvecs, norms, qpoint, basis, nat, elements, cPos, masses = parsePhonopy(self.filename, None)
 
         return np.array(frequencies), np.array(eigvecs)
@@ -180,70 +181,124 @@ class PhonopyParser(CalculatorParser):
     #
 #
 
+# MACE
+from src.parser.parserMACE import getModesMACE, getEpsilonMACE, getDipolesMACE, calcModesMACE, calcDipolesMACE
+class MACEParser(CalculatorParser):
+    def parse_structure(self):
+        return read(self.filename)
+
+    def parse_vibrations(self, Phonon):
+        if not os.path.isfile(self.path+"/Vibrations.yaml"):
+            calcModesMACE(Phonon)
+        return getModesMACE(self.path)
+
+    def parse_epsilon(self, Phonon, folder):
+        return getEpsilonMACE(Phonon, folder)
+
+    def parse_dipoles(self, Phonon):
+        if not os.path.isfile(self.path+"/Dipoles.yaml"):
+            calcDipolesMACE(Phonon)
+        return getDipolesMACE(self.path)
+    #
+#
+
+# ASE
+class ASEParser(CalculatorParser):
+    def parse_structure(self):
+        return read(self.filename)
+    #
+#
 
 # wrapper code
-
-class ASEParser:
-    def __init__(self, path, file, modelist=None, code_out="VASP"):
+class Parser:
+    def __init__(self, path, file, modelist, vib_out, code_out, stepsize, polar_model_path, vib_model_path, cuda):
         self.file = file
         self.path = path
         self.filename = self.path + self.file
         self.modelist = modelist
+        self.vib_out = vib_out
         self.code_out = code_out
-        self.backend = self.detect_backend()
-        self.code = self.detect_code()
+        self.stepsize = stepsize
+        self.polar_model_path = polar_model_path
+        self.vib_model_path = vib_model_path
+        self.cuda = cuda
 
-    def detect_backend(self):
+        self.struct_parser = self.detect_struct()
+        self.vib_parser = self.detect_vib()
+        self.calc_parser = self.detect_calc()
+
+    def detect_struct(self):
         fn = self.file.lower()
 
         if "poscar" in fn or "contcar" in fn or "outcar" in fn:
             return VASPParser(self.path, self.filename, self.modelist)
 
         if fn.endswith(".pwo") or fn.endswith(".out") or "qe" in fn:
-            return QEParser(self.path, self.filename)
+            return QEParser(self.path, self.filename, self.modelist)
 
         if "phonopy" in fn:
-            return PhonopyParser(self.path, self.filename)
+            return PhonopyParser(self.path, self.filename, self.modelist)
         
         if ".yaml" in fn:
-            return OwnParser(self.path, self.filename)
+            return OwnParser(self.path, self.filename, self.modelist)
 
-        raise ValueError("Unknown calculator format")
+        return ASEParser(self.path, self.filename)
+
+    def detect_vib(self):
+        vib_out = self.vib_out.lower()
+        fn = self.file.lower()
+
+        if vib_out == "mace":
+            return MACEParser(self.path, self.filename, self.modelist)
     
-    def detect_code(self):
+        if "poscar" in fn or "contcar" in fn or "outcar" in fn or vib_out == "vasp":
+            return VASPParser(self.path, self.filename, self.modelist)
+    
+        if fn.endswith(".pwo") or fn.endswith(".out") or "qe" in fn or vib_out == "qe":
+            return QEParser(self.path, self.filename, self.modelist)
+    
+        if "phonopy" in fn or vib_out == "phonopy":
+            return PhonopyParser(self.path, self.filename, self.modelist)
+            
+        return OwnParser(self.path, self.filename, self.modelist)
+    
+    def detect_calc(self):
         fn = self.code_out.lower()
 
         if "vasp" in fn:
             return VASPParser(self.path, self.filename, self.modelist)
 
         if "qe" in fn:
-            return QEParser(self.path, self.filename)
+            return QEParser(self.path, self.filename, self.modelist)
+
+        if "mace" in fn:
+            return MACEParser(self.path, self.filename, self.modelist)
 
         raise ValueError("Unknown calculator format")
 
     def get_structure(self):
-        return self.backend.parse_structure()
+        return self.struct_parser.parse_structure()
 
-    def get_basis(self):
-        return self.backend.parse_basis()
-
-    def get_vibrations(self):
-        return self.backend.parse_vibrations()
+    def get_vibrations(self, Phonon):
+        return self.vib_parser.parse_vibrations(Phonon)
     
     def get_born_charges(self):
-        return self.backend.parse_born_charges()
+        return self.calc_parser.parse_born_charges()
+
+    def get_dipoles(self, Phonon):
+        return self.calc_parser.parse_dipoles(Phonon)
     
     def get_epsilon_inf(self):
-        return self.backend.parse_eps_inf()
+        return self.calc_parser.parse_eps_inf()
     
-    def get_epsilon(self, folder):
-        return self.code.parse_epsilon(folder)
+    def get_epsilon(self, Phonon, folder):
+        return self.calc_parser.parse_epsilon(Phonon, folder)
     
     def write_file(self, nat, basis, positions, elements, file, mode, disp, stepsize, eigvec, norm, filename):
-        return self.code.write_file(nat, basis, positions, elements, file, mode, disp, stepsize, eigvec, norm, filename)
+        return self.calc_parser.write_file(nat, basis, positions, elements, file, mode, disp, stepsize, eigvec, norm, filename)
             
     def link_file(self, file):
-        return self.code.link_file(file)
+        return self.calc_parser.link_file(file)
 
     #
 #

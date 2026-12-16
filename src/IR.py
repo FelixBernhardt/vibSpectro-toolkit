@@ -46,33 +46,46 @@ def calcReflectance(IRdata):
     return rdata_dict
 #
 
-def calcIR(modelist, eigvals, eigvecs, basis, nat, masses, born, smearing): 
+def calcIR(Phonon): 
     # calculate imaginary part of the dielectric function
     # formula from https://aip.scitation.org/doi/pdf/10.1063/1.466753
     # and https://application.wiley-vch.de/books/sample/3527405062_c01.pdf
     # VibrationalSpectroscopyinLifeScience.FriedrichSiebertandPeterHildebrandt Copyright82008WILEY-VCHVerlagGmbH&Co.KGaA,Weinheim ISBN:978-3-527-40506-0
-    numModes = len(modelist)
+    numModes = len(Phonon.IRmodelist)
     Sm = np.zeros((3,numModes))
     IR_Im = []
-    V0 = np.linalg.det(basis) # angst^3
-
-    counter = 0
-    for mode in modelist:
-        for alpha in range(3):
-            sum = 0
-            for atom in range(nat):
-                for beta in range(3):
-                    sum += born[atom][beta][alpha] * e_charge * np.real(eigvecs[mode][atom][beta]) / np.sqrt(masses[atom]*amu)
-                #
+    
+    if np.all(Phonon.born == 0):
+        # use dipoles to calculate IR intensities
+        counter = 0
+        for mode in Phonon.IRmodelist:
+            for alpha in range(3):
+                sum = (Phonon.dipoles[mode]["plus"][0][alpha] - Phonon.dipoles[mode]["minus"][0][alpha]) * e_charge / (2.0 * Phonon.stepsize)
+                Sm[alpha][counter] = sum**2 / (eps0*10**(-30)) / ( 2 * np.pi * c_cm )**2
             #
-            Sm[alpha][counter] = sum**2 / (eps0 * V0*10**(-30)) / ( 2 * np.pi * c_cm )**2
+            counter += 1
         #
-        counter += 1
+    else:
+        # use born effective charges to calculate IR intensities
+        V0 = np.linalg.det(Phonon.basis) # angst^3
+        counter = 0
+        for mode in Phonon.IRmodelist:
+            for alpha in range(3):
+                sum = 0
+                for atom in range(Phonon._nat):
+                    for beta in range(3):
+                        sum += Phonon.born[atom][beta][alpha] * e_charge * np.real(Phonon.eigenvecs[mode][atom][beta]) / np.sqrt(Phonon.masses[atom]*amu)
+                    #
+                #
+                Sm[alpha][counter] = sum**2 / (eps0 * V0*10**(-30)) / ( 2 * np.pi * c_cm )**2
+            #
+            counter += 1
+        #
     #
 
     # apply the smearing
     for alpha in range(3):
-        w, tmp = LorentzIR([eigvals[mode] for mode in modelist], Sm[alpha], [smearing[mode] for mode in modelist])
+        w, tmp = LorentzIR([Phonon.eigenfreqs[mode] for mode in Phonon.IRmodelist], Sm[alpha], [Phonon.smearing[mode] for mode in Phonon.IRmodelist])
         IR_Im.append(tmp)
     #
     IR_Im = np.array(IR_Im)
@@ -82,8 +95,8 @@ def calcIR(modelist, eigvals, eigvecs, basis, nat, masses, born, smearing):
     for dir in range(3):
         for freq in range(len(w)):
             counter = 0
-            for mode in modelist:
-                IR_Re[dir][freq] += Sm[dir][counter] * ( eigvals[mode]**2 - w[freq]**2 ) / ( (eigvals[mode]**2 - w[freq]**2)**2 + smearing[mode]**2 * w[freq]**2 )
+            for mode in Phonon.IRmodelist:
+                IR_Re[dir][freq] += Sm[dir][counter] * ( Phonon.eigenfreqs[mode]**2 - w[freq]**2 ) / ( (Phonon.eigenfreqs[mode]**2 - w[freq]**2)**2 + Phonon.smearing[mode]**2 * w[freq]**2 )
                 counter += 1
             #
         #

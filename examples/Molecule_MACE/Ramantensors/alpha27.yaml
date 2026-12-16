@@ -1,0 +1,20 @@
+System: LiNbO3
+Source:
+- /home/felix/Downloads/RamanPy/examples/Molecule_MACE/displacements/mode27_1/MACE
+- /home/felix/Downloads/RamanPy/examples/Molecule_MACE/displacements/mode27_-1/MACE
+Units:
+  Phonon Wavelength: cm⁻1
+  Laser_Frequency: eV
+  Raman_Tensor: 10⁻30 Cm^2/V
+Mode:
+- Index: 27
+  Label: A
+  Wavelength:  975.109432
+  Raman_Tensor:
+  - Laser_Frequency:  0.000000
+    perpendicular :  0.012398
+    backscattering:  0.028235
+    Raman_Tensor:
+    - [  0.003741+0.000000j,  -0.002568+0.000000j,   0.000730+0.000000j ]
+    - [ -0.002568+0.000000j,   0.008496+0.000000j,  -0.002103+0.000000j ]
+    - [  0.000730+0.000000j,  -0.002103+0.000000j,   0.001093+0.000000j ]

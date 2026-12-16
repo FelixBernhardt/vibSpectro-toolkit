@@ -287,17 +287,17 @@ def getLOFreqs(path, modelist, qdir_cart, qdir_direct, ordering, eigvecs, degene
     return eigvalsLO
 #
 
-def calcLST(path, IRmodelist, atoms, ordering, eigenvecs, eigenfreqs, degenerates, labels, eps_inf):
+def calcLST(Phonon):
     counter_dict = {0: (0,0), 1: (1,1), 2: (2,2), 3: (0,1), 4: (0,2), 5: (1,2)}
     counter = 0
     eps_zero = np.zeros((3,3))
     for qdir_cartesian in [(1,0,0), (0,1,0), (0,0,1), (1,1,0), (1,0,1), (0,1,1)]:
-        qdir_direct = np.linalg.solve(atoms.cell.reciprocal().T, np.array(qdir_cartesian))
-        eigenfreqs_LO = getLOFreqs(path, IRmodelist, qdir_cartesian, qdir_direct, ordering, eigenvecs, degenerates, labels, quiet=True)
+        qdir_direct = np.linalg.solve(Phonon.atoms.cell.reciprocal().T, np.array(qdir_cartesian))
+        eigenfreqs_LO = getLOFreqs(Phonon.path, Phonon.IRmodelist, qdir_cartesian, qdir_direct, Phonon.ordering, Phonon.eigenvecs, Phonon.degenerates, Phonon.labels, quiet=True)
 
-        eps_tmp = eps_inf[counter_dict[counter]]
-        for mode in IRmodelist:
-            eps_tmp = eps_tmp * eigenfreqs_LO[mode]**2 / eigenfreqs[mode]**2
+        eps_tmp = Phonon.eps_inf[counter_dict[counter]]
+        for mode in Phonon.IRmodelist:
+            eps_tmp = eps_tmp * eigenfreqs_LO[mode]**2 / Phonon.eigenfreqs[mode]**2
         #
         eps_zero[counter_dict[counter]] = eps_tmp
         counter += 1

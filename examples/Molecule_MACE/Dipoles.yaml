@@ -1,0 +1,305 @@
+System: LiNbO3
+Calculator: MACE-MDP.model
+Units:
+ Length: "angstrom"
+ Coordinates: "direct"
+Lattice:
+- [  0.000000,   0.000000,   0.000000 ]
+- [  0.000000,   0.000000,   0.000000 ]
+- [  0.000000,   0.000000,   0.000000 ]
+Points:
+- Symbol: C # 1
+  Coordinates: [  6.350207,   1.825359,  -0.638786 ]
+- Symbol: C # 2
+  Coordinates: [  6.879418,   0.590043,  -0.309362 ]
+- Symbol: C # 3
+  Coordinates: [  4.976496,   1.965938,  -0.700782 ]
+- Symbol: C # 4
+  Coordinates: [  6.022144,  -0.469173,  -0.050600 ]
+- Symbol: C # 5
+  Coordinates: [  4.113988,   0.916057,  -0.446537 ]
+- Symbol: N # 6
+  Coordinates: [  4.410345,   3.282923,  -1.051976 ]
+- Symbol: C # 7
+  Coordinates: [  4.644884,  -0.318238,  -0.116519 ]
+- Symbol: Cl # 8
+  Coordinates: [  6.685423,  -2.013978,   0.365100 ]
+- Symbol: O # 9
+  Coordinates: [  5.187961,   4.191672,  -1.257025 ]
+- Symbol: O # 10
+  Coordinates: [  3.201923,   3.374834,  -1.114154 ]
+- Symbol: H # 11
+  Coordinates: [  6.984864,   2.671071,  -0.845833 ]
+- Symbol: H # 12
+  Coordinates: [  7.946501,   0.444893,  -0.252318 ]
+- Symbol: H # 13
+  Coordinates: [  3.049551,   1.071303,  -0.507611 ]
+- Symbol: H # 14
+  Coordinates: [  4.000595,  -1.158304,   0.088805 ]
+Modes:
+- Mode: 1
+  Label: "A"
+  Frequency: -172.541359
+  Dipole plus:
+  - [  0.238963,  -0.555692,   0.147713 ]
+  Dipole minus:
+  - [  0.238961,  -0.555686,   0.147714 ]
+- Mode: 2
+  Label: "A"
+  Frequency: -111.382181
+  Dipole plus:
+  - [  0.238960,  -0.555687,   0.147717 ]
+  Dipole minus:
+  - [  0.238964,  -0.555692,   0.147710 ]
+- Mode: 3
+  Label: "A"
+  Frequency: -97.721012
+  Dipole plus:
+  - [  0.239421,  -0.555452,   0.147860 ]
+  Dipole minus:
+  - [  0.238503,  -0.555926,   0.147566 ]
+- Mode: 4
+  Label: "A"
+  Frequency: -93.395032
+  Dipole plus:
+  - [  0.239114,  -0.555798,   0.147060 ]
+  Dipole minus:
+  - [  0.238811,  -0.555582,   0.148367 ]
+- Mode: 5
+  Label: "A"
+  Frequency: -40.979902
+  Dipole plus:
+  - [  0.238956,  -0.555628,   0.147950 ]
+  Dipole minus:
+  - [  0.238968,  -0.555749,   0.147477 ]
+- Mode: 10
+  Label: "A"
+  Frequency:  102.800657
+  Dipole plus:
+  - [  0.238961,  -0.555747,   0.147505 ]
+  Dipole minus:
+  - [  0.238963,  -0.555631,   0.147921 ]
+- Mode: 11
+  Label: "A"
+  Frequency:  168.573330
+  Dipole plus:
+  - [  0.238963,  -0.555692,   0.147714 ]
+  Dipole minus:
+  - [  0.238960,  -0.555686,   0.147713 ]
+- Mode: 12
+  Label: "A"
+  Frequency:  269.212770
+  Dipole plus:
+  - [  0.238975,  -0.555720,   0.147722 ]
+  Dipole minus:
+  - [  0.238949,  -0.555658,   0.147704 ]
+- Mode: 13
+  Label: "A"
+  Frequency:  275.877804
+  Dipole plus:
+  - [  0.239131,  -0.555614,   0.147716 ]
+  Dipole minus:
+  - [  0.238792,  -0.555761,   0.147710 ]
+- Mode: 14
+  Label: "A"
+  Frequency:  289.557037
+  Dipole plus:
+  - [  0.238969,  -0.555811,   0.147241 ]
+  Dipole minus:
+  - [  0.238955,  -0.555566,   0.148186 ]
+- Mode: 15
+  Label: "A"
+  Frequency:  388.629178
+  Dipole plus:
+  - [  0.238979,  -0.555862,   0.147051 ]
+  Dipole minus:
+  - [  0.238943,  -0.555512,   0.148375 ]
+- Mode: 16
+  Label: "A"
+  Frequency:  435.671043
+  Dipole plus:
+  - [  0.238755,  -0.555770,   0.147734 ]
+  Dipole minus:
+  - [  0.239167,  -0.555604,   0.147692 ]
+- Mode: 17
+  Label: "A"
+  Frequency:  487.522275
+  Dipole plus:
+  - [  0.238411,  -0.554406,   0.147372 ]
+  Dipole minus:
+  - [  0.239513,  -0.556973,   0.148055 ]
+- Mode: 18
+  Label: "A"
+  Frequency:  529.747073
+  Dipole plus:
+  - [  0.238827,  -0.555760,   0.147669 ]
+  Dipole minus:
+  - [  0.239097,  -0.555616,   0.147757 ]
+- Mode: 19
+  Label: "A"
+  Frequency:  531.835251
+  Dipole plus:
+  - [  0.238932,  -0.555404,   0.148835 ]
+  Dipole minus:
+  - [  0.238992,  -0.555975,   0.146592 ]
+- Mode: 20
+  Label: "A"
+  Frequency:  652.375123
+  Dipole plus:
+  - [  0.238941,  -0.555642,   0.147705 ]
+  Dipole minus:
+  - [  0.238983,  -0.555736,   0.147722 ]
+- Mode: 21
+  Label: "A"
+  Frequency:  675.278169
+  Dipole plus:
+  - [  0.238966,  -0.555706,   0.147703 ]
+  Dipole minus:
+  - [  0.238961,  -0.555681,   0.147726 ]
+- Mode: 22
+  Label: "A"
+  Frequency:  681.489301
+  Dipole plus:
+  - [  0.239006,  -0.556241,   0.145581 ]
+  Dipole minus:
+  - [  0.238921,  -0.555144,   0.149847 ]
+- Mode: 23
+  Label: "A"
+  Frequency:  742.486076
+  Dipole plus:
+  - [  0.238963,  -0.555689,   0.147715 ]
+  Dipole minus:
+  - [  0.238956,  -0.555676,   0.147708 ]
+- Mode: 24
+  Label: "A"
+  Frequency:  752.712717
+  Dipole plus:
+  - [  0.238952,  -0.555533,   0.148291 ]
+  Dipole minus:
+  - [  0.238969,  -0.555839,   0.147133 ]
+- Mode: 25
+  Label: "A"
+  Frequency:  784.374426
+  Dipole plus:
+  - [  0.237722,  -0.552804,   0.146942 ]
+  Dipole minus:
+  - [  0.240203,  -0.558576,   0.148485 ]
+- Mode: 26
+  Label: "A"
+  Frequency:  934.597652
+  Dipole plus:
+  - [  0.239290,  -0.556453,   0.147920 ]
+  Dipole minus:
+  - [  0.238634,  -0.554925,   0.147507 ]
+- Mode: 27
+  Label: "A"
+  Frequency:  975.109432
+  Dipole plus:
+  - [  0.238366,  -0.554303,   0.147345 ]
+  Dipole minus:
+  - [  0.239563,  -0.557089,   0.148085 ]
+- Mode: 28
+  Label: "A"
+  Frequency:  1035.963182
+  Dipole plus:
+  - [  0.238193,  -0.556007,   0.147779 ]
+  Dipole minus:
+  - [  0.239730,  -0.555369,   0.147647 ]
+- Mode: 29
+  Label: "A"
+  Frequency:  1055.257062
+  Dipole plus:
+  - [  0.240218,  -0.558609,   0.148497 ]
+  Dipole minus:
+  - [  0.237710,  -0.552779,   0.146932 ]
+- Mode: 30
+  Label: "A"
+  Frequency:  1082.294733
+  Dipole plus:
+  - [  0.239103,  -0.556010,   0.147800 ]
+  Dipole minus:
+  - [  0.238821,  -0.555369,   0.147627 ]
+- Mode: 31
+  Label: "A"
+  Frequency:  1180.456129
+  Dipole plus:
+  - [  0.239181,  -0.555595,   0.147696 ]
+  Dipole minus:
+  - [  0.238741,  -0.555779,   0.147730 ]
+- Mode: 32
+  Label: "A"
+  Frequency:  1230.725331
+  Dipole plus:
+  - [  0.237883,  -0.556115,   0.147801 ]
+  Dipole minus:
+  - [  0.240029,  -0.555234,   0.147618 ]
+- Mode: 33
+  Label: "A"
+  Frequency:  1327.784287
+  Dipole plus:
+  - [  0.239098,  -0.556001,   0.147798 ]
+  Dipole minus:
+  - [  0.238826,  -0.555376,   0.147628 ]
+- Mode: 34
+  Label: "A"
+  Frequency:  1347.804742
+  Dipole plus:
+  - [  0.238210,  -0.555997,   0.147776 ]
+  Dipole minus:
+  - [  0.239714,  -0.555381,   0.147651 ]
+- Mode: 35
+  Label: "A"
+  Frequency:  1431.395263
+  Dipole plus:
+  - [  0.236829,  -0.550717,   0.146384 ]
+  Dipole minus:
+  - [  0.241098,  -0.560666,   0.149044 ]
+- Mode: 36
+  Label: "A"
+  Frequency:  1472.712886
+  Dipole plus:
+  - [  0.238992,  -0.555658,   0.147705 ]
+  Dipole minus:
+  - [  0.238927,  -0.555710,   0.147719 ]
+- Mode: 37
+  Label: "A"
+  Frequency:  1483.385238
+  Dipole plus:
+  - [  0.239460,  -0.556855,   0.148022 ]
+  Dipole minus:
+  - [  0.238461,  -0.554517,   0.147403 ]
+- Mode: 38
+  Label: "A"
+  Frequency:  1690.300221
+  Dipole plus:
+  - [  0.233557,  -0.557907,   0.148090 ]
+  Dipole minus:
+  - [  0.244362,  -0.553458,   0.147333 ]
+- Mode: 39
+  Label: "A"
+  Frequency:  3270.311834
+  Dipole plus:
+  - [  0.239228,  -0.555571,   0.147690 ]
+  Dipole minus:
+  - [  0.238691,  -0.555796,   0.147733 ]
+- Mode: 40
+  Label: "A"
+  Frequency:  3272.832384
+  Dipole plus:
+  - [  0.239123,  -0.556057,   0.147812 ]
+  Dipole minus:
+  - [  0.238794,  -0.555306,   0.147611 ]
+- Mode: 41
+  Label: "A"
+  Frequency:  3288.966370
+  Dipole plus:
+  - [  0.239390,  -0.555508,   0.147681 ]
+  Dipole minus:
+  - [  0.238542,  -0.555891,   0.147751 ]
+- Mode: 42
+  Label: "A"
+  Frequency:  3291.547801
+  Dipole plus:
+  - [  0.239181,  -0.556161,   0.147840 ]
+  Dipole minus:
+  - [  0.238754,  -0.555242,   0.147593 ]

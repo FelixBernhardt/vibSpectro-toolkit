@@ -1,0 +1,45 @@
+System: LiNbO3
+Calculator: MACE-MDP.model
+Units:
+ Length: "angstrom"
+ Coordinates: "direct"
+Lattice:
+- [  0.000000,   0.000000,   0.000000 ]
+- [  0.000000,   0.000000,   0.000000 ]
+- [  0.000000,   0.000000,   0.000000 ]
+Points:
+- Symbol: C # 1
+  Coordinates: [  6.350207,   1.825359,  -0.638786 ]
+- Symbol: C # 2
+  Coordinates: [  6.879418,   0.590043,  -0.309362 ]
+- Symbol: C # 3
+  Coordinates: [  4.976496,   1.965938,  -0.700782 ]
+- Symbol: C # 4
+  Coordinates: [  6.022144,  -0.469173,  -0.050600 ]
+- Symbol: C # 5
+  Coordinates: [  4.113988,   0.916057,  -0.446537 ]
+- Symbol: N # 6
+  Coordinates: [  4.410345,   3.282923,  -1.051976 ]
+- Symbol: C # 7
+  Coordinates: [  4.644884,  -0.318238,  -0.116519 ]
+- Symbol: Cl # 8
+  Coordinates: [  6.685423,  -2.013978,   0.365100 ]
+- Symbol: O # 9
+  Coordinates: [  5.187961,   4.191672,  -1.257025 ]
+- Symbol: O # 10
+  Coordinates: [  3.201923,   3.374834,  -1.114154 ]
+- Symbol: H # 11
+  Coordinates: [  6.984864,   2.671071,  -0.845833 ]
+- Symbol: H # 12
+  Coordinates: [  7.946501,   0.444893,  -0.252318 ]
+- Symbol: H # 13
+  Coordinates: [  3.049551,   1.071303,  -0.507611 ]
+- Symbol: H # 14
+  Coordinates: [  4.000595,  -1.158304,   0.088805 ]
+- Mode: 38
+  Label: "A"
+  Frequency:  1690.300221
+Dielectric Tensor:
+- [  1.122336,  -0.146609,   0.049670 ]
+- [ -0.146609,   1.376062,  -0.203582 ]
+- [  0.049670,  -0.203582,   0.652280 ]
